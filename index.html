@@ -6,25 +6,26 @@
     <title>ZaraAI Cybersecurity & Life Coach - Life-Aware Security Companion</title>
     <style>
         :root {
-            /* Enterprise Color Scheme */
+            /* Enhanced Enterprise Color Scheme - Better Light Mode */
             --primary-emerald: #059669;
             --primary-dark: #047857;
             --primary-light: #10b981;
-            --charcoal: #374151;
-            --charcoal-dark: #1f2937;
-            --charcoal-light: #4b5563;
+            --charcoal: #1e293b;  /* Darker for better contrast */
+            --charcoal-dark: #0f172a;
+            --charcoal-light: #475569;
             --ruby-red: #dc2626;
             --ruby-dark: #b91c1c;
             --white: #ffffff;
             --off-white: #f8fafc;
-            --gray-light: #e5e7eb;
-            --gray-medium: #9ca3af;
+            --gray-light: #e2e8f0;
+            --gray-medium: #94a3b8;
             --gray-very-light: #f1f5f9;
+            --section-bg: #f8fafc;
             
             /* Theme Variables */
             --bg-primary: var(--off-white);
             --bg-secondary: var(--white);
-            --bg-tertiary: var(--gray-very-light);
+            --bg-tertiary: var(--section-bg);
             --text-primary: var(--charcoal);
             --text-secondary: var(--charcoal-light);
             --border-color: var(--gray-light);
@@ -227,17 +228,17 @@
 
         .security-message {
             border-left: 4px solid var(--primary-emerald);
-            background: linear-gradient(135deg, rgba(5, 150, 105, 0.05), rgba(5, 150, 105, 0.1));
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.08), rgba(5, 150, 105, 0.12));
         }
 
         .wellness-message {
             border-left: 4px solid #8b5cf6;
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(139, 92, 246, 0.1));
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(139, 92, 246, 0.12));
         }
 
         .life-message {
             border-left: 4px solid #f59e0b;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.1));
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.12));
         }
 
         .message-tag {
@@ -285,7 +286,7 @@
             font-size: 1rem;
             outline: none;
             transition: all 0.3s ease;
-            min-width: 0; /* Fix for mobile flex issues */
+            min-width: 0;
         }
 
         #userInput:focus {
@@ -304,7 +305,7 @@
             font-weight: 600;
             transition: all 0.3s ease;
             white-space: nowrap;
-            flex-shrink: 0; /* Prevent button from shrinking on mobile */
+            flex-shrink: 0;
         }
 
         #sendButton:hover {
@@ -439,12 +440,32 @@
             cursor: pointer;
             color: var(--gray-medium);
             transition: all 0.2s ease;
+            position: relative;
         }
 
         .star:hover,
         .star.active {
             color: #fbbf24;
             transform: scale(1.2);
+        }
+
+        .star-percentage {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .rating-percentage-display {
+            margin: 15px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-emerald);
+            min-height: 24px;
         }
 
         .rating-comment {
@@ -530,6 +551,19 @@
             #sendButton {
                 padding: 15px 20px;
             }
+
+            .rating-stars {
+                gap: 8px;
+            }
+
+            .star {
+                font-size: 1.8rem;
+            }
+
+            .star-percentage {
+                font-size: 0.7rem;
+                top: -22px;
+            }
         }
 
         @media (max-width: 480px) {
@@ -547,6 +581,19 @@
 
             .logo-text {
                 font-size: 1.3rem;
+            }
+
+            .rating-stars {
+                gap: 5px;
+            }
+
+            .star {
+                font-size: 1.6rem;
+            }
+
+            .star-percentage {
+                font-size: 0.6rem;
+                top: -20px;
             }
         }
     </style>
@@ -652,11 +699,30 @@
             <p>How would you rate ZaraAI Cybersecurity & Life Coach?</p>
             
             <div class="rating-stars">
-                <span class="star" data-rating="1">★</span>
-                <span class="star" data-rating="2">★</span>
-                <span class="star" data-rating="3">★</span>
-                <span class="star" data-rating="4">★</span>
-                <span class="star" data-rating="5">★</span>
+                <span class="star" data-rating="1" data-percentage="20%">
+                    ★
+                    <span class="star-percentage">20%</span>
+                </span>
+                <span class="star" data-rating="2" data-percentage="40%">
+                    ★
+                    <span class="star-percentage">40%</span>
+                </span>
+                <span class="star" data-rating="3" data-percentage="60%">
+                    ★
+                    <span class="star-percentage">60%</span>
+                </span>
+                <span class="star" data-rating="4" data-percentage="80%">
+                    ★
+                    <span class="star-percentage">80%</span>
+                </span>
+                <span class="star" data-rating="5" data-percentage="100%">
+                    ★
+                    <span class="star-percentage">100%</span>
+                </span>
+            </div>
+            
+            <div class="rating-percentage-display" id="ratingPercentage">
+                Rate: 0%
             </div>
             
             <textarea class="rating-comment" placeholder="Optional: Share your feedback..."></textarea>
@@ -709,10 +775,11 @@
             }
         }
 
-        // ==================== RATING SYSTEM ====================
+        // ==================== ENHANCED RATING SYSTEM ====================
         class RatingSystem {
             constructor() {
                 this.selectedRating = 0;
+                this.selectedPercentage = "0%";
                 this.init();
             }
             
@@ -729,11 +796,15 @@
                 // Star rating selection
                 document.querySelectorAll('.star').forEach(star => {
                     star.addEventListener('click', (e) => {
-                        this.selectRating(parseInt(e.target.dataset.rating));
+                        const rating = parseInt(e.currentTarget.dataset.rating);
+                        const percentage = e.currentTarget.dataset.percentage;
+                        this.selectRating(rating, percentage);
                     });
                     
                     star.addEventListener('mouseover', (e) => {
-                        this.hoverRating(parseInt(e.target.dataset.rating));
+                        const rating = parseInt(e.currentTarget.dataset.rating);
+                        const percentage = e.currentTarget.dataset.percentage;
+                        this.hoverRating(rating, percentage);
                     });
                 });
                 
@@ -758,6 +829,8 @@
             openRatingModal() {
                 document.getElementById('ratingModal').style.display = 'flex';
                 this.selectedRating = 0;
+                this.selectedPercentage = "0%";
+                this.updatePercentageDisplay();
                 this.resetStars();
             }
             
@@ -765,12 +838,14 @@
                 document.getElementById('ratingModal').style.display = 'none';
             }
             
-            selectRating(rating) {
+            selectRating(rating, percentage) {
                 this.selectedRating = rating;
+                this.selectedPercentage = percentage;
                 this.updateStars();
+                this.updatePercentageDisplay();
             }
             
-            hoverRating(rating) {
+            hoverRating(rating, percentage) {
                 const stars = document.querySelectorAll('.star');
                 stars.forEach((star, index) => {
                     if (index < rating) {
@@ -779,6 +854,7 @@
                         star.classList.remove('active');
                     }
                 });
+                this.updatePercentageDisplay(percentage);
             }
             
             resetStars() {
@@ -790,6 +866,7 @@
                         star.classList.remove('active');
                     }
                 });
+                this.updatePercentageDisplay();
             }
             
             updateStars() {
@@ -801,6 +878,24 @@
                         star.classList.remove('active');
                     }
                 });
+            }
+            
+            updatePercentageDisplay(percentage = null) {
+                const display = document.getElementById('ratingPercentage');
+                const finalPercentage = percentage || this.selectedPercentage;
+                display.textContent = `Rate: ${finalPercentage}`;
+                
+                // Add color coding based on percentage
+                display.style.color = this.getPercentageColor(finalPercentage);
+            }
+            
+            getPercentageColor(percentage) {
+                const percent = parseInt(percentage);
+                if (percent >= 80) return '#059669'; // Emerald green for high ratings
+                if (percent >= 60) return '#f59e0b'; // Amber for medium-high
+                if (percent >= 40) return '#f97316'; // Orange for medium
+                if (percent >= 20) return '#ef4444'; // Red for low
+                return '#6b7280'; // Gray for 0%
             }
             
             submitRating() {
@@ -826,6 +921,7 @@
                 // Here you would typically send the rating to your backend
                 console.log('Rating submitted:', {
                     rating: this.selectedRating,
+                    percentage: this.selectedPercentage,
                     comment: comment,
                     timestamp: new Date().toISOString()
                 });
@@ -1165,7 +1261,7 @@
             // Initialize theme manager
             new ThemeManager();
             
-            // Initialize rating system
+            // Initialize enhanced rating system
             new RatingSystem();
             
             // Initialize chat manager
