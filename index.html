@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZaraAI Cybersecurity Coach - Life-Aware Security Companion</title>
+    <title>ZaraAI Cybersecurity & Life Coach - Life-Aware Security Companion</title>
     <style>
         :root {
             /* Enterprise Color Scheme */
@@ -19,23 +19,28 @@
             --off-white: #f8fafc;
             --gray-light: #e5e7eb;
             --gray-medium: #9ca3af;
+            --gray-very-light: #f1f5f9;
             
             /* Theme Variables */
             --bg-primary: var(--off-white);
             --bg-secondary: var(--white);
+            --bg-tertiary: var(--gray-very-light);
             --text-primary: var(--charcoal);
             --text-secondary: var(--charcoal-light);
             --border-color: var(--gray-light);
             --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --section-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
         }
 
         [data-theme="dark"] {
             --bg-primary: var(--charcoal-dark);
             --bg-secondary: var(--charcoal);
+            --bg-tertiary: var(--charcoal-light);
             --text-primary: var(--off-white);
             --text-secondary: var(--gray-medium);
             --border-color: var(--charcoal-light);
             --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --section-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
         }
 
         * {
@@ -64,7 +69,7 @@
             background: var(--bg-secondary);
             border-bottom: 1px solid var(--border-color);
             padding: 1rem 0;
-            box-shadow: var(--card-shadow);
+            box-shadow: var(--section-shadow);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -121,10 +126,29 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            font-size: 0.9rem;
         }
 
         .theme-toggle:hover {
             background: var(--bg-primary);
+        }
+
+        /* Rate App Button */
+        .rate-app-btn {
+            background: var(--primary-emerald);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .rate-app-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
         }
 
         /* Main Layout */
@@ -144,6 +168,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            border: 1px solid var(--border-color);
         }
 
         .chat-header {
@@ -168,7 +193,7 @@
             padding: 20px;
             overflow-y: auto;
             max-height: 500px;
-            background: var(--bg-primary);
+            background: var(--bg-tertiary);
         }
 
         .message {
@@ -197,6 +222,7 @@
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
             border-bottom-left-radius: 5px;
+            box-shadow: var(--section-shadow);
         }
 
         .security-message {
@@ -259,6 +285,7 @@
             font-size: 1rem;
             outline: none;
             transition: all 0.3s ease;
+            min-width: 0; /* Fix for mobile flex issues */
         }
 
         #userInput:focus {
@@ -276,6 +303,8 @@
             font-size: 1rem;
             font-weight: 600;
             transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0; /* Prevent button from shrinking on mobile */
         }
 
         #sendButton:hover {
@@ -295,6 +324,7 @@
             border-radius: 15px;
             padding: 25px;
             box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
         }
 
         .feature-card h3 {
@@ -373,48 +403,75 @@
             transition: width 0.3s ease;
         }
 
-        /* Feedback System */
-        .feedback-btn {
-            background: var(--ruby-red);
+        /* Rating Modal */
+        .rating-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rating-content {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--gray-medium);
+            transition: all 0.2s ease;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #fbbf24;
+            transform: scale(1.2);
+        }
+
+        .rating-comment {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 15px 0;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .submit-rating {
+            background: var(--primary-emerald);
             color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 12px 30px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 1rem;
             transition: all 0.3s ease;
-            width: 100%;
-            margin-top: 10px;
         }
 
-        .feedback-btn:hover {
-            background: var(--ruby-dark);
-            transform: translateY(-2px);
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .main-content {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            
-            .container {
-                padding: 0 15px;
-            }
-            
-            .header-content {
-                flex-direction: column;
-                gap: 15px;
-            }
-            
-            .chat-window {
-                max-height: 400px;
-            }
-            
-            .message {
-                max-width: 90%;
-            }
+        .submit-rating:hover {
+            background: var(--primary-dark);
         }
 
         /* Typing Indicator */
@@ -441,6 +498,57 @@
             0%, 60%, 100% { opacity: 0.6; }
             30% { opacity: 1; }
         }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .chat-window {
+                max-height: 400px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+
+            .input-group {
+                gap: 8px;
+            }
+
+            #sendButton {
+                padding: 15px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-controls {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+
+            .theme-toggle,
+            .rate-app-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .logo-text {
+                font-size: 1.3rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -449,13 +557,14 @@
             <div class="header-content">
                 <div class="logo">
                     <div class="logo-icon">Z</div>
-                    <div class="logo-text">ZaraAI Cybersecurity Coach</div>
+                    <div class="logo-text">ZaraAI Cybersecurity & Life Coach</div>
                 </div>
                 <div class="header-controls">
                     <button class="theme-toggle" id="themeToggle">
                         <span id="themeIcon">🌙</span>
                         <span id="themeText">Dark Mode</span>
                     </button>
+                    <button class="rate-app-btn" id="rateAppBtn">Rate App</button>
                 </div>
             </div>
         </div>
@@ -473,7 +582,7 @@
                 <div class="chat-window" id="chatWindow">
                     <div class="message ai-message security-message">
                         <div class="message-tag security-tag">🛡️ Security & Wellness</div>
-                        Welcome to ZaraAI Cybersecurity Coach! I'm here to help you stay secure while understanding your life context. Whether you're stressed about work, managing home renovations, or just need security guidance - I've got you covered!
+                        Welcome to ZaraAI Cybersecurity & Life Coach! I'm here to help you stay secure while understanding your life context. Whether you're stressed about work, managing home renovations, or just need security guidance - I've got you covered!
                     </div>
                 </div>
                 
@@ -488,7 +597,6 @@
                         <input type="text" id="userInput" placeholder="Tell me what's on your mind or ask about cybersecurity...">
                         <button id="sendButton">Send</button>
                     </div>
-                    <button class="feedback-btn" id="feedbackBtn">💬 Give Feedback</button>
                 </div>
             </div>
 
@@ -537,6 +645,26 @@
         </div>
     </div>
 
+    <!-- Rating Modal -->
+    <div class="rating-modal" id="ratingModal">
+        <div class="rating-content">
+            <h3>Rate Your Experience</h3>
+            <p>How would you rate ZaraAI Cybersecurity & Life Coach?</p>
+            
+            <div class="rating-stars">
+                <span class="star" data-rating="1">★</span>
+                <span class="star" data-rating="2">★</span>
+                <span class="star" data-rating="3">★</span>
+                <span class="star" data-rating="4">★</span>
+                <span class="star" data-rating="5">★</span>
+            </div>
+            
+            <textarea class="rating-comment" placeholder="Optional: Share your feedback..."></textarea>
+            
+            <button class="submit-rating" id="submitRating">Submit Rating</button>
+        </div>
+    </div>
+
     <script>
         // ==================== THEME MANAGEMENT ====================
         class ThemeManager {
@@ -577,6 +705,129 @@
             setupEventListeners() {
                 document.getElementById('themeToggle').addEventListener('click', () => {
                     this.toggleTheme();
+                });
+            }
+        }
+
+        // ==================== RATING SYSTEM ====================
+        class RatingSystem {
+            constructor() {
+                this.selectedRating = 0;
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+            }
+            
+            setupEventListeners() {
+                // Open rating modal
+                document.getElementById('rateAppBtn').addEventListener('click', () => {
+                    this.openRatingModal();
+                });
+                
+                // Star rating selection
+                document.querySelectorAll('.star').forEach(star => {
+                    star.addEventListener('click', (e) => {
+                        this.selectRating(parseInt(e.target.dataset.rating));
+                    });
+                    
+                    star.addEventListener('mouseover', (e) => {
+                        this.hoverRating(parseInt(e.target.dataset.rating));
+                    });
+                });
+                
+                // Reset stars on mouse leave
+                document.querySelector('.rating-stars').addEventListener('mouseleave', () => {
+                    this.resetStars();
+                });
+                
+                // Submit rating
+                document.getElementById('submitRating').addEventListener('click', () => {
+                    this.submitRating();
+                });
+                
+                // Close modal on background click
+                document.getElementById('ratingModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'ratingModal') {
+                        this.closeRatingModal();
+                    }
+                });
+            }
+            
+            openRatingModal() {
+                document.getElementById('ratingModal').style.display = 'flex';
+                this.selectedRating = 0;
+                this.resetStars();
+            }
+            
+            closeRatingModal() {
+                document.getElementById('ratingModal').style.display = 'none';
+            }
+            
+            selectRating(rating) {
+                this.selectedRating = rating;
+                this.updateStars();
+            }
+            
+            hoverRating(rating) {
+                const stars = document.querySelectorAll('.star');
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+            
+            resetStars() {
+                const stars = document.querySelectorAll('.star');
+                stars.forEach((star, index) => {
+                    if (index < this.selectedRating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+            
+            updateStars() {
+                const stars = document.querySelectorAll('.star');
+                stars.forEach((star, index) => {
+                    if (index < this.selectedRating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+            
+            submitRating() {
+                const comment = document.querySelector('.rating-comment').value;
+                const btn = document.getElementById('rateAppBtn');
+                
+                // Show submitted state
+                btn.textContent = 'Submitted';
+                btn.style.background = '#059669';
+                
+                // Close modal
+                this.closeRatingModal();
+                
+                // Show thank you after delay
+                setTimeout(() => {
+                    btn.textContent = 'Thank You!';
+                    setTimeout(() => {
+                        btn.textContent = 'Rate App';
+                        btn.style.background = '';
+                    }, 2000);
+                }, 500);
+                
+                // Here you would typically send the rating to your backend
+                console.log('Rating submitted:', {
+                    rating: this.selectedRating,
+                    comment: comment,
+                    timestamp: new Date().toISOString()
                 });
             }
         }
@@ -812,11 +1063,6 @@
                         this.handleQuickAction(action);
                     });
                 });
-                
-                // Feedback button
-                document.getElementById('feedbackBtn').addEventListener('click', () => {
-                    this.handleFeedback();
-                });
             }
             
             processUserInput() {
@@ -874,20 +1120,6 @@
                 }
             }
             
-            handleFeedback() {
-                const btn = document.getElementById('feedbackBtn');
-                btn.textContent = 'Submitted';
-                btn.style.background = '#059669';
-                
-                setTimeout(() => {
-                    btn.textContent = '💬 Thank You!';
-                    setTimeout(() => {
-                        btn.textContent = '💬 Give Feedback';
-                        btn.style.background = '';
-                    }, 2000);
-                }, 2000);
-            }
-            
             addMessage(content, isUser, type = 'security', tags = []) {
                 const chatWindow = document.getElementById('chatWindow');
                 const messageDiv = document.createElement('div');
@@ -932,6 +1164,9 @@
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize theme manager
             new ThemeManager();
+            
+            // Initialize rating system
+            new RatingSystem();
             
             // Initialize chat manager
             new ChatManager();
