@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZaraAI Cybersecurity Coach - Life-Aware Security Companion</title>
+    <style>
+        :root {
+            /* Enterprise Color Scheme */
+            --primary-emerald: #059669;
+            --primary-dark: #047857;
+            --primary-light: #10b981;
+            --charcoal: #374151;
+            --charcoal-dark: #1f2937;
+            --charcoal-light: #4b5563;
+            --ruby-red: #dc2626;
+            --ruby-dark: #b91c1c;
+            --white: #ffffff;
+            --off-white: #f8fafc;
+            --gray-light: #e5e7eb;
+            --gray-medium: #9ca3af;
+            
+            /* Theme Variables */
+            --bg-primary: var(--off-white);
+            --bg-secondary: var(--white);
+            --text-primary: var(--charcoal);
+            --text-secondary: var(--charcoal-light);
+            --border-color: var(--gray-light);
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: var(--charcoal-dark);
+            --bg-secondary: var(--charcoal);
+            --text-primary: var(--off-white);
+            --text-secondary: var(--gray-medium);
+            --border-color: var(--charcoal-light);
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-emerald), var(--primary-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-emerald), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-primary);
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            padding: 30px 0;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-emerald), var(--primary-light));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .chat-window {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 500px;
+            background: var(--bg-primary);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            border-radius: 18px;
+            max-width: 85%;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, var(--primary-emerald), var(--primary-light));
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 5px;
+        }
+
+        .security-message {
+            border-left: 4px solid var(--primary-emerald);
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.05), rgba(5, 150, 105, 0.1));
+        }
+
+        .wellness-message {
+            border-left: 4px solid #8b5cf6;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(139, 92, 246, 0.1));
+        }
+
+        .life-message {
+            border-left: 4px solid #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.1));
+        }
+
+        .message-tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .security-tag {
+            background: var(--primary-emerald);
+            color: white;
+        }
+
+        .wellness-tag {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .life-tag {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #userInput:focus {
+            border-color: var(--primary-emerald);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+
+        #sendButton {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, var(--primary-emerald), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        #sendButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .security-icon {
+            background: var(--primary-emerald);
+            color: white;
+        }
+
+        .wellness-icon {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .training-icon {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .quick-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px 15px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-emerald);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .progress-section {
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-emerald), var(--primary-light));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Feedback System */
+        .feedback-btn {
+            background: var(--ruby-red);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .feedback-btn:hover {
+            background: var(--ruby-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .chat-window {
+                max-height: 400px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            animation: typing 1.4s infinite;
+            opacity: 0.6;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.6; }
+            30% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">Z</div>
+                    <div class="logo-text">ZaraAI Cybersecurity Coach</div>
+                </div>
+                <div class="header-controls">
+                    <button class="theme-toggle" id="themeToggle">
+                        <span id="themeIcon">🌙</span>
+                        <span id="themeText">Dark Mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- Main Chat Interface -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2>Your Life-Aware Security Companion</h2>
+                    <p>Intelligent coaching that understands your life context and security needs</p>
+                </div>
+                
+                <div class="chat-window" id="chatWindow">
+                    <div class="message ai-message security-message">
+                        <div class="message-tag security-tag">🛡️ Security & Wellness</div>
+                        Welcome to ZaraAI Cybersecurity Coach! I'm here to help you stay secure while understanding your life context. Whether you're stressed about work, managing home renovations, or just need security guidance - I've got you covered!
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    <span class="typing-dots">
+                        ZaraAI is thinking<span>.</span><span>.</span><span>.</span>
+                    </span>
+                </div>
+                
+                <div class="input-area">
+                    <div class="input-group">
+                        <input type="text" id="userInput" placeholder="Tell me what's on your mind or ask about cybersecurity...">
+                        <button id="sendButton">Send</button>
+                    </div>
+                    <button class="feedback-btn" id="feedbackBtn">💬 Give Feedback</button>
+                </div>
+            </div>
+
+            <!-- Sidebar Features -->
+            <div class="sidebar">
+                <div class="feature-card">
+                    <h3>
+                        <span class="feature-icon security-icon">🛡️</span>
+                        Security Quick Actions
+                    </h3>
+                    <div class="quick-actions">
+                        <button class="action-btn" data-action="phishing">Analyze Phishing Email</button>
+                        <button class="action-btn" data-action="password">Check Password Strength</button>
+                        <button class="action-btn" data-action="quiz">Take Security Quiz</button>
+                        <button class="action-btn" data-action="threats">Current Threat Alerts</button>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h3>
+                        <span class="feature-icon wellness-icon">❤️</span>
+                        Wellness & Life Support
+                    </h3>
+                    <div class="quick-actions">
+                        <button class="action-btn" data-action="stress">Stress Management</button>
+                        <button class="action-btn" data-action="focus">Improve Focus</button>
+                        <button class="action-btn" data-action="balance">Work-Life Balance</button>
+                        <button class="action-btn" data-action="sleep">Better Sleep Tips</button>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h3>
+                        <span class="feature-icon training-icon">📊</span>
+                        Training Progress
+                    </h3>
+                    <div class="progress-section">
+                        <p>Security Awareness: <strong>Beginner</strong></p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 25%"></div>
+                        </div>
+                        <p>Complete modules to level up!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== THEME MANAGEMENT ====================
+        class ThemeManager {
+            constructor() {
+                this.currentTheme = localStorage.getItem('theme') || 'light';
+                this.init();
+            }
+            
+            init() {
+                this.applyTheme(this.currentTheme);
+                this.setupEventListeners();
+            }
+            
+            applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                this.updateToggleButton(theme);
+                localStorage.setItem('theme', theme);
+            }
+            
+            updateToggleButton(theme) {
+                const icon = document.getElementById('themeIcon');
+                const text = document.getElementById('themeText');
+                
+                if (theme === 'dark') {
+                    icon.textContent = '☀️';
+                    text.textContent = 'Light Mode';
+                } else {
+                    icon.textContent = '🌙';
+                    text.textContent = 'Dark Mode';
+                }
+            }
+            
+            toggleTheme() {
+                this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+                this.applyTheme(this.currentTheme);
+            }
+            
+            setupEventListeners() {
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+            }
+        }
+
+        // ==================== INTELLIGENCE CORE ====================
+        class IntelligenceCore {
+            constructor() {
+                this.currentMode = 'security';
+                this.conversationHistory = [];
+                this.knowledgeBase = this.initializeKnowledge();
+            }
+            
+            initializeKnowledge() {
+                return {
+                    cybersecurity: {
+                        phishing: {
+                            detection: "Look for: suspicious sender addresses, urgent language, spelling errors, unexpected attachments, requests for personal information",
+                            prevention: "Always verify sender identity, hover over links before clicking, don't download unexpected attachments, use multi-factor authentication",
+                            examples: "Common phishing themes: package delivery issues, account suspension warnings, fake invoices, COVID-19 related scams"
+                        },
+                        passwords: {
+                            strength: "Strong passwords: 12+ characters, mix of uppercase/lowercase, numbers, symbols. Avoid dictionary words and personal information",
+                            management: "Use password managers, enable 2FA, never reuse passwords across sites, change passwords after breaches",
+                            tips: "Consider passphrases: 'BlueCoffeeTable$2024!' is stronger than 'P@ssw0rd'"
+                        },
+                        socialEngineering: {
+                            techniques: "Authority exploitation, urgency creation, scarcity tactics, familiarity building, sympathy appeals",
+                            defense: "Verify identities independently, don't rush decisions, be skeptical of unsolicited contacts, protect personal information"
+                        }
+                    },
+                    wellness: {
+                        stress: {
+                            signs: "Irritability, fatigue, difficulty concentrating, sleep problems, physical tension",
+                            management: "Deep breathing, exercise, time management, setting boundaries, seeking support",
+                            securityLink: "Stress reduces vigilance - 68% more likely to fall for phishing when stressed"
+                        },
+                        focus: {
+                            improvement: "Pomodoro technique, minimize distractions, single-tasking, regular breaks, proper workspace setup",
+                            securityLink: "Multitasking increases security errors by 45%"
+                        },
+                        balance: {
+                            strategies: "Set work hours, digital detox, prioritize tasks, learn to say no, schedule downtime",
+                            securityLink: "Burnout leads to security shortcut taking"
+                        }
+                    },
+                    lifeContext: {
+                        renovations: {
+                            stressors: "Budget concerns, timeline delays, decision fatigue, disruption of routine",
+                            securityRisks: "Fake contractor emails, home warranty scams, utility impersonation, furniture delivery phishing",
+                            support: "Create contingency budget, set realistic timelines, take regular breaks, verify all contractor communications"
+                        },
+                        workPressure: {
+                            stressors: "Tight deadlines, high expectations, multitasking, long hours",
+                            securityRisks: "Spear-phishing targeting overworked employees, credential sharing, security bypassing",
+                            support: "Prioritize tasks, communicate capacity, take micro-breaks, use productivity tools"
+                        },
+                        familyStress: {
+                            stressors: "Childcare challenges, elder care, relationship tensions, financial pressure",
+                            securityRisks: "Family emergency scams, fake school communications, romance scams, financial fraud",
+                            support: "Seek community resources, set family boundaries, practice self-care, verify unusual requests"
+                        }
+                    }
+                };
+            }
+            
+            processMessage(message) {
+                this.conversationHistory.push({ role: 'user', content: message });
+                const lowerMsg = message.toLowerCase();
+                
+                // Detect life context and determine response approach
+                const context = this.detectLifeContext(lowerMsg);
+                const securityRisk = this.assessSecurityRisk(context);
+                
+                return this.generateContextualResponse(message, context, securityRisk);
+            }
+            
+            detectLifeContext(message) {
+                const contexts = [];
+                
+                // Stress and overwhelm detection
+                if (message.includes('stress') || message.includes('overwhelm') || message.includes('anxious') || message.includes('pressure')) {
+                    contexts.push('stress');
+                }
+                
+                // Life events detection
+                if (message.includes('renovation') || message.includes('moving') || message.includes('home') || message.includes('contractor')) {
+                    contexts.push('renovations');
+                }
+                
+                if (message.includes('work') && (message.includes('deadline') || message.includes('busy') || message.includes('pressure'))) {
+                    contexts.push('workPressure');
+                }
+                
+                if (message.includes('family') || message.includes('kids') || message.includes('parent') || message.includes('children')) {
+                    contexts.push('familyStress');
+                }
+                
+                // Security-specific queries
+                if (message.includes('phish') || message.includes('email') || message.includes('hack') || message.includes('security')) {
+                    contexts.push('security');
+                }
+                
+                return contexts.length > 0 ? contexts : ['general'];
+            }
+            
+            assessSecurityRisk(contexts) {
+                const riskFactors = {
+                    'stress': 0.7,
+                    'renovations': 0.6,
+                    'workPressure': 0.8,
+                    'familyStress': 0.5,
+                    'security': 0.3
+                };
+                
+                return contexts.reduce((maxRisk, context) => {
+                    return Math.max(maxRisk, riskFactors[context] || 0.3);
+                }, 0.3);
+            }
+            
+            generateContextualResponse(originalMessage, contexts, securityRisk) {
+                let response = { type: 'security', tags: [] };
+                
+                // High stress context - lead with wellness
+                if (contexts.includes('stress') && securityRisk > 0.6) {
+                    response.type = 'wellness';
+                    response.tags.push('wellness');
+                    response.response = this.generateStressAwareResponse(contexts, securityRisk, originalMessage);
+                }
+                // Life event context - bridge to security
+                else if (contexts.some(ctx => ['renovations', 'workPressure', 'familyStress'].includes(ctx))) {
+                    response.type = 'life';
+                    response.tags.push('life');
+                    response.response = this.generateLifeAwareResponse(contexts, originalMessage);
+                }
+                // Pure security context
+                else if (contexts.includes('security')) {
+                    response.type = 'security';
+                    response.tags.push('security');
+                    response.response = this.generateSecurityResponse(originalMessage);
+                }
+                // General context
+                else {
+                    response.type = 'security';
+                    response.tags.push('security');
+                    response.response = this.generateGeneralResponse(originalMessage);
+                }
+                
+                return response;
+            }
+            
+            generateStressAwareResponse(contexts, risk, message) {
+                const stressTips = this.knowledgeBase.wellness.stress;
+                const securityTips = this.knowledgeBase.cybersecurity.phishing;
+                
+                return `🧠 <strong>I understand you're feeling stressed</strong>. When we're stressed, we're ${Math.round(risk * 100)}% more likely to miss security red flags.\n\n` +
+                       `💚 <strong>For your wellbeing:</strong> ${stressTips.management}\n\n` +
+                       `🛡️ <strong>Security reminder:</strong> ${securityTips.detection}\n\n` +
+                       `Would you like to talk more about managing stress or focus on specific security concerns?`;
+            }
+            
+            generateLifeAwareResponse(contexts, message) {
+                const lifeContext = contexts.find(ctx => ['renovations', 'workPressure', 'familyStress'].includes(ctx));
+                const contextInfo = this.knowledgeBase.lifeContext[lifeContext];
+                
+                return `🏡 <strong>I understand you're dealing with ${lifeContext.replace(/([A-Z])/g, ' $1').toLowerCase()}</strong>. This can impact your security awareness.\n\n` +
+                       `❤️ <strong>Life support:</strong> ${contextInfo.support}\n\n` +
+                       `🛡️ <strong>Security risks to watch:</strong> ${contextInfo.securityRisks}\n\n` +
+                       `How can I help you balance these ${lifeContext.replace(/([A-Z])/g, ' $1').toLowerCase()} challenges with staying secure?`;
+            }
+            
+            generateSecurityResponse(message) {
+                if (message.includes('phish') || message.includes('email')) {
+                    const phishing = this.knowledgeBase.cybersecurity.phishing;
+                    return `🛡️ <strong>Phishing Defense Guide</strong>\n\n` +
+                           `🔍 <strong>Detection:</strong> ${phishing.detection}\n\n` +
+                           `🛡️ <strong>Prevention:</strong> ${phishing.prevention}\n\n` +
+                           `📧 <strong>Common examples:</strong> ${phishing.examples}\n\n` +
+                           `Want to practice with a simulated phishing email?`;
+                }
+                
+                if (message.includes('password')) {
+                    const passwords = this.knowledgeBase.cybersecurity.passwords;
+                    return `🔐 <strong>Password Security</strong>\n\n` +
+                           `💪 <strong>Strength:</strong> ${passwords.strength}\n\n` +
+                           `📱 <strong>Management:</strong> ${passwords.management}\n\n` +
+                           `💡 <strong>Pro tip:</strong> ${passwords.tips}\n\n` +
+                           `Would you like me to assess a password pattern?`;
+                }
+                
+                return `🛡️ <strong>Cybersecurity Assistance</strong>\n\n` +
+                       `I can help you with:\n` +
+                       `• Phishing email analysis\n` +
+                       `• Password security guidance\n` +
+                       `• Social engineering defense\n` +
+                       `• Security best practices\n\n` +
+                       `What specific security concern can I help you with today?`;
+            }
+            
+            generateGeneralResponse(message) {
+                return `🤔 <strong>I'm here to help!</strong>\n\n` +
+                       `I'm your life-aware security coach. I can:\n\n` +
+                       `🛡️ <strong>Provide cybersecurity guidance</strong> based on real threats\n` +
+                       `❤️ <strong>Offer wellness support</strong> when life gets stressful\n` +
+                       `🏡 <strong>Bridge life events with security</strong> - like renovations, work pressure, or family stress\n\n` +
+                       `What's on your mind today?`;
+            }
+        }
+
+        // ==================== CHAT MANAGEMENT ====================
+        class ChatManager {
+            constructor() {
+                this.intelligenceCore = new IntelligenceCore();
+                this.setupEventListeners();
+            }
+            
+            setupEventListeners() {
+                // Send message on button click
+                document.getElementById('sendButton').addEventListener('click', () => {
+                    this.processUserInput();
+                });
+                
+                // Send message on Enter key
+                document.getElementById('userInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.processUserInput();
+                    }
+                });
+                
+                // Quick action buttons
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const action = e.target.dataset.action;
+                        this.handleQuickAction(action);
+                    });
+                });
+                
+                // Feedback button
+                document.getElementById('feedbackBtn').addEventListener('click', () => {
+                    this.handleFeedback();
+                });
+            }
+            
+            processUserInput() {
+                const input = document.getElementById('userInput');
+                const message = input.value.trim();
+                
+                if (message) {
+                    this.addMessage(message, true);
+                    input.value = '';
+                    
+                    this.showTypingIndicator();
+                    
+                    // Simulate AI thinking
+                    setTimeout(() => {
+                        this.hideTypingIndicator();
+                        const response = this.intelligenceCore.processMessage(message);
+                        this.addMessage(response.response, false, response.type, response.tags);
+                    }, 1500);
+                }
+            }
+            
+            handleQuickAction(action) {
+                let message = '';
+                
+                switch(action) {
+                    case 'phishing':
+                        message = "Can you help me analyze a phishing email? What should I look for?";
+                        break;
+                    case 'password':
+                        message = "How can I create strong passwords and manage them securely?";
+                        break;
+                    case 'quiz':
+                        message = "I'd like to take a security awareness quiz";
+                        break;
+                    case 'threats':
+                        message = "What are the current cybersecurity threats I should know about?";
+                        break;
+                    case 'stress':
+                        message = "I'm feeling really stressed and overwhelmed lately";
+                        break;
+                    case 'focus':
+                        message = "I'm having trouble focusing at work";
+                        break;
+                    case 'balance':
+                        message = "How can I improve my work-life balance?";
+                        break;
+                    case 'sleep':
+                        message = "I'm not sleeping well and it's affecting my work";
+                        break;
+                }
+                
+                if (message) {
+                    document.getElementById('userInput').value = message;
+                    this.processUserInput();
+                }
+            }
+            
+            handleFeedback() {
+                const btn = document.getElementById('feedbackBtn');
+                btn.textContent = 'Submitted';
+                btn.style.background = '#059669';
+                
+                setTimeout(() => {
+                    btn.textContent = '💬 Thank You!';
+                    setTimeout(() => {
+                        btn.textContent = '💬 Give Feedback';
+                        btn.style.background = '';
+                    }, 2000);
+                }, 2000);
+            }
+            
+            addMessage(content, isUser, type = 'security', tags = []) {
+                const chatWindow = document.getElementById('chatWindow');
+                const messageDiv = document.createElement('div');
+                
+                messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'} ${type}-message`;
+                
+                let tagHTML = '';
+                if (!isUser && tags.length > 0) {
+                    tagHTML = tags.map(tag => 
+                        `<div class="message-tag ${tag}-tag">${this.getTagEmoji(tag)} ${this.capitalizeFirst(tag)}</div>`
+                    ).join('');
+                }
+                
+                messageDiv.innerHTML = tagHTML + content.replace(/\n/g, '<br>');
+                chatWindow.appendChild(messageDiv);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+            
+            getTagEmoji(tag) {
+                const emojis = {
+                    'security': '🛡️',
+                    'wellness': '❤️',
+                    'life': '🏡'
+                };
+                return emojis[tag] || '💬';
+            }
+            
+            capitalizeFirst(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+            
+            showTypingIndicator() {
+                document.getElementById('typingIndicator').style.display = 'block';
+            }
+            
+            hideTypingIndicator() {
+                document.getElementById('typingIndicator').style.display = 'none';
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize theme manager
+            new ThemeManager();
+            
+            // Initialize chat manager
+            new ChatManager();
+            
+            // Add welcome suggestions after a delay
+            setTimeout(() => {
+                const chatManager = new ChatManager();
+                chatManager.addMessage(
+                    "💡 <strong>Try asking me:</strong>\n" +
+                    "• \"I'm stressed about home renovations and worried about security\"\n" + 
+                    "• \"How can I spot phishing emails when I'm busy?\"\n" +
+                    "• \"What's the connection between stress and cybersecurity?\"\n" +
+                    "• Or use the quick action buttons on the right!",
+                    false, 'security', ['security']
+                );
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
